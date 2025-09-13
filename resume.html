@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder & Scoring - CareerPathAI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Enhanced navigation styles from one-on-one page */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--bg-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .scroll-nav-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            overflow: hidden;
+            padding: 0 0 0 0;
+            position: relative;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: 1px;
+            margin-left: 24px;
+            margin-right: 24px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+            color: var(--primary-dark);
+        }
+        .nav-scroll-wrapper {
+            flex: 1 1 auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollable-nav {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            min-width: 600px;
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .scrollable-nav li {
+            flex: 0 0 auto;
+        }
+        .nav-links a {
+            display: block;
+            padding: 16px 22px;
+            color: var(--text-color);
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        .nav-links a:hover::before,
+        .nav-links a.active::before {
+            left: 0;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 107, 255, 0.2);
+        }
+        .nav-scroll-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+            height: 48px;
+            width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .nav-scroll-btn:hover:not(:disabled) {
+            background: rgba(74, 107, 255, 0.1);
+            transform: scale(1.1);
+        }
+        .nav-scroll-btn:disabled {
+            color: #ccc;
+            cursor: default;
+        }
+        .user-section {
+            margin-left: 20px;
+            margin-right: 24px;
+            flex-shrink: 0;
+        }
+        .user-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(74, 107, 255, 0.2);
+        }
+        .user-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 4px 20px rgba(74, 107, 255, 0.3);
+        }
+        @media (max-width: 900px) {
+            .logo { margin-left: 8px; margin-right: 8px; font-size: 1.2rem; }
+            .nav-links a { padding: 12px 12px; font-size: 0.95rem; }
+            .user-section { margin-left: 10px; margin-right: 8px; }
+        }
+        @media (max-width: 600px) {
+            .logo { font-size: 1rem; margin-left: 4px; margin-right: 4px; }
+            .nav-links a { padding: 10px 8px; font-size: 0.9rem; }
+            .user-icon { width: 35px; height: 35px; font-size: 1rem; }
+        }
+
+        .resume-section {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+        
+        .resume-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .resume-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .resume-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .card-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .card-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .card-content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(74, 107, 255, 0.1);
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #e1e5e9;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(74, 107, 255, 0.05);
+        }
+        
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(74, 107, 255, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        
+        .upload-hint {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 107, 255, 0.3);
+        }
+        
+        .score-result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 15px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0deg 252deg, #e1e5e9 252deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            width: 90px;
+            height: 90px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .score-value {
+            position: relative;
+            z-index: 1;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+        
+        .score-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .suggestions-list {
+            margin-top: 20px;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .suggestion-icon {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+        
+        .suggestion-text {
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+        
+        .features-section {
+            padding: 60px 0;
+            background: white;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 15px;
+            border: 1px solid #e1e5e9;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+        
+        .feature-description {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .resume-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .card-header {
+                padding: 25px 20px;
+            }
+            
+            .card-content {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container scroll-nav-container">
+            <a href="index.html" class="logo enhanced-hover" style="flex:0 0 auto; margin-right: 24px;">CareerPathAI</a>
+            <button class="nav-scroll-btn left" id="navScrollLeft" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+            <div class="nav-scroll-wrapper">
+                <ul class="nav-links scrollable-nav" id="scrollableNav">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="test.html">Test</a></li>
+                    <li><a href="pathways.html">Pathways</a></li>
+                    <li><a href="skills-gap.html">Skills Gap</a></li>
+                    <li><a href="one-on-one.html">One-on-One Session</a></li>
+                    <li><a href="resume.html" class="active">Resume</a></li>
+                </ul>
+            </div>
+            <button class="nav-scroll-btn right" id="navScrollRight" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+            <div class="user-section">
+                <a href="user-profile.html" class="user-icon enhanced-hover" title="User Profile">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <div class="page-header">
+        <div class="container">
+            <h1>Resume Builder & Scoring</h1>
+            <p>Build a professional resume or get your current resume scored with improvement suggestions</p>
+        </div>
+    </div>
+    
+    <section class="resume-section">
+        <div class="container">
+            <div class="resume-container">
+                <!-- Resume Builder -->
+                <div class="resume-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-edit"></i> Build Your Resume</h2>
+                        <p>Create a professional resume with our easy-to-use builder</p>
+                    </div>
+                    <div class="card-content">
+                        <form class="resume-form" id="resumeForm">
+                            <div class="form-group">
+                                <label for="full-name"><i class="fas fa-user"></i> Full Name</label>
+                                <input type="text" id="full-name" name="full-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone"><i class="fas fa-phone"></i> Phone</label>
+                                <input type="tel" id="phone" name="phone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="summary"><i class="fas fa-align-left"></i> Professional Summary</label>
+                                <textarea id="summary" name="summary" rows="4" placeholder="Write a compelling summary of your professional background and career objectives..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="skills"><i class="fas fa-tools"></i> Skills</label>
+                                <input type="text" id="skills" name="skills" placeholder="e.g. Python, Data Analysis, Communication, Project Management" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="experience"><i class="fas fa-briefcase"></i> Work Experience</label>
+                                <textarea id="experience" name="experience" rows="4" placeholder="Describe your work experience, achievements, and responsibilities..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="education"><i class="fas fa-graduation-cap"></i> Education</label>
+                                <textarea id="education" name="education" rows="3" placeholder="List your educational background, degrees, and certifications..." required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-file-alt"></i> Generate Resume
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Resume Scoring -->
+                <div class="resume-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Resume Scoring</h2>
+                        <p>Upload your resume to get a score and improvement suggestions</p>
+                    </div>
+                    <div class="card-content">
+                        <form class="score-form" id="scoreForm">
+                            <div class="form-group">
+                                <label><i class="fas fa-upload"></i> Upload Resume</label>
+                                <div class="file-upload-area" id="uploadArea">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                    </div>
+                                    <div class="upload-text">Drag & drop your resume here</div>
+                                    <div class="upload-hint">or click to browse (PDF, DOC, DOCX)</div>
+                                    <input type="file" id="resume-upload" name="resume-upload" accept=".pdf,.doc,.docx" style="display: none;" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-search"></i> Analyze Resume
+                            </button>
+                        </form>
+                        
+                        <div class="score-result" id="scoreResult" style="display: none;">
+                            <div class="score-display">
+                                <div class="score-circle">
+                                    <div class="score-value">85</div>
+                                </div>
+                                <div class="score-label">Good Resume</div>
+                                <div class="score-description">Your resume is well-structured with room for improvement</div>
+                            </div>
+                            <div class="suggestions-list">
+                                <h4>Improvement Suggestions:</h4>
+                                <div class="suggestion-item">
+                                    <div class="suggestion-icon">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <div class="suggestion-text">Add quantifiable achievements to make your experience more impactful</div>
+                                </div>
+                                <div class="suggestion-item">
+                                    <div class="suggestion-icon">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <div class="suggestion-text">Include relevant keywords for better ATS optimization</div>
+                                </div>
+                                <div class="suggestion-item">
+                                    <div class="suggestion-icon">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <div class="suggestion-text">Consider adding a skills section with proficiency levels</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="features-section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 20px;">Why Use Our Resume Tools?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <div class="feature-title">AI-Powered Analysis</div>
+                    <div class="feature-description">Get intelligent feedback on your resume structure, content, and optimization.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="feature-title">ATS Optimization</div>
+                    <div class="feature-description">Ensure your resume passes through Applicant Tracking Systems effectively.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="feature-title">Detailed Scoring</div>
+                    <div class="feature-description">Receive comprehensive scores and specific improvement recommendations.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h4>About CareerPathAI</h4>
+                <p>CareerPathAI is an AI-powered career guidance platform that helps students and professionals discover personalized career pathways based on their unique profile.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 CareerPathAI. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('resume-upload');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateUploadText(files[0].name);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateUploadText(e.target.files[0].name);
+            }
+        });
+        
+        function updateUploadText(filename) {
+            const uploadText = uploadArea.querySelector('.upload-text');
+            uploadText.textContent = `Selected: ${filename}`;
+        }
+
+        // (-------------------here write a code to show score after the submission of the file--------------------)
+        
+        // Resume builder form submission
+        document.getElementById('resumeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const resumeData = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch('/api/build-resume', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(resumeData)
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'resume.pdf';
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    alert('Failed to generate resume. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error generating resume:', error);
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+document.addEventListener('DOMContentLoaded', function() {
+  const nav = document.getElementById('scrollableNav');
+  const wrapper = document.querySelector('.nav-scroll-wrapper');
+  const btnLeft = document.getElementById('navScrollLeft');
+  const btnRight = document.getElementById('navScrollRight');
+
+  function updateScrollButtons() {
+    btnLeft.disabled = wrapper.scrollLeft <= 0;
+    btnRight.disabled = wrapper.scrollLeft + wrapper.offsetWidth >= wrapper.scrollWidth - 1;
+  }
+
+  btnLeft.addEventListener('click', function() {
+    wrapper.scrollBy({ left: -150, behavior: 'smooth' });
+  });
+  btnRight.addEventListener('click', function() {
+    wrapper.scrollBy({ left: 150, behavior: 'smooth' });
+  });
+  wrapper.addEventListener('scroll', updateScrollButtons);
+  window.addEventListener('resize', updateScrollButtons);
+  updateScrollButtons();
+});
+</script>
+<script src="animations.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills Gap Analysis - CareerPathAI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="skills-gap-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Enhanced navigation styles from one-on-one page */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--bg-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .scroll-nav-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            overflow: hidden;
+            padding: 0 0 0 0;
+            position: relative;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: 1px;
+            margin-left: 24px;
+            margin-right: 24px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+            color: var(--primary-dark);
+        }
+        .nav-scroll-wrapper {
+            flex: 1 1 auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollable-nav {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            min-width: 600px;
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .scrollable-nav li {
+            flex: 0 0 auto;
+        }
+        .nav-links a {
+            display: block;
+            padding: 16px 22px;
+            color: var(--text-color);
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        .nav-links a:hover::before,
+        .nav-links a.active::before {
+            left: 0;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 107, 255, 0.2);
+        }
+        .nav-scroll-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+            height: 48px;
+            width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .nav-scroll-btn:hover:not(:disabled) {
+            background: rgba(74, 107, 255, 0.1);
+            transform: scale(1.1);
+        }
+        .nav-scroll-btn:disabled {
+            color: #ccc;
+            cursor: default;
+        }
+        .user-section {
+            margin-left: 20px;
+            margin-right: 24px;
+            flex-shrink: 0;
+        }
+        .user-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(74, 107, 255, 0.2);
+        }
+        .user-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 4px 20px rgba(74, 107, 255, 0.3);
+        }
+        @media (max-width: 900px) {
+            .logo { margin-left: 8px; margin-right: 8px; font-size: 1.2rem; }
+            .nav-links a { padding: 12px 12px; font-size: 0.95rem; }
+            .user-section { margin-left: 10px; margin-right: 8px; }
+        }
+        @media (max-width: 600px) {
+            .logo { font-size: 1rem; margin-left: 4px; margin-right: 4px; }
+            .nav-links a { padding: 10px 8px; font-size: 0.9rem; }
+            .user-icon { width: 35px; height: 35px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header class="header">
+        <div class="nav-container scroll-nav-container">
+            <a href="index.html" class="logo enhanced-hover" style="flex:0 0 auto; margin-right: 24px;">CareerPathAI</a>
+            <button class="nav-scroll-btn left" id="navScrollLeft" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+            <div class="nav-scroll-wrapper">
+                <ul class="nav-links scrollable-nav" id="scrollableNav">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="test.html">Test</a></li>
+                    <li><a href="pathways.html">Pathways</a></li>
+                    <li><a href="skills-gap.html" class="active">Skills Gap</a></li>
+                    <li><a href="one-on-one.html">One-on-One Session</a></li>
+                    <li><a href="resume.html">Resume</a></li>
+                </ul>
+            </div>
+            <button class="nav-scroll-btn right" id="navScrollRight" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+            <div class="user-section">
+                <a href="user-profile.html" class="user-icon enhanced-hover" title="User Profile">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-tabs">
+                    <button id="login-tab" class="auth-tab active" data-target="#login-form">Login</button>
+                    <button id="signup-tab" class="auth-tab" data-target="#signup-form">Sign Up</button>
+                </div>
+                <button class="close-modal" id="close-auth-modal">&times;</button>
+            </div>
+            <div class="auth-content">
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active">
+                    <h3>Welcome Back</h3>
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" required>
+                    </div>
+                    <div class="remember-me">
+                        <label>
+                            <input type="checkbox" name="remember"> Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="auth-button">Login</button>
+                    
+                    <div class="social-login">
+                        <p>Or login with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="social-btn linkedin">
+                                <i class="fab fa-linkedin-in"></i> LinkedIn
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="auth-form">
+                    <h3>Create an Account</h3>
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <input type="password" id="signup-confirm" name="confirm_password" required>
+                    </div>
+                    <div class="terms">
+                        <label>
+                            <input type="checkbox" name="terms" required>
+                            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <button type="submit" class="auth-button">Sign Up</button>
+                    
+                    <div class="social-login">
+                        <p>Or sign up with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="social-btn linkedin">
+                                <i class="fab fa-linkedin-in"></i> LinkedIn
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Skills Gap Analysis</h1>
+            <p>Identify the skills you need to develop for your chosen career path</p>
+        </div>
+    </div>
+
+    <!-- Skills Gap Section -->
+    <section class="skills-gap-section">
+        <div class="container">
+            <div class="selected-career">
+                <h2>Selected Career Path: <span>Data Scientist</span></h2>
+                <p>Based on your assessment results and selected career path, we've identified the following skills you should develop:</p>
+                <div class="change-path">
+                    <a href="pathways.html" class="change-path-btn"><i class="fas fa-exchange-alt"></i> Change Career Path</a>
+                </div>
+            </div>
+            
+            <div class="skills-gap-analysis">
+                <div class="skills-gap-card">
+                    <div class="skill-header">
+                        <h3>Machine Learning</h3>
+                        <div class="skill-level">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 35%;"></div>
+                            </div>
+                            <span class="progress-text">35% Proficiency</span>
+                        </div>
+                    </div>
+                    <div class="skill-details">
+                        <p>Machine learning is a core skill for data scientists. You need to strengthen your knowledge of algorithms, model training, and evaluation techniques.</p>
+                    </div>
+                </div>
+                
+                <div class="skills-gap-card">
+                    <div class="skill-header">
+                        <h3>Statistical Analysis</h3>
+                        <div class="skill-level">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 60%;"></div>
+                            </div>
+                            <span class="progress-text">60% Proficiency</span>
+                        </div>
+                    </div>
+                    <div class="skill-details">
+                        <p>You have a good foundation in statistics, but need to deepen your knowledge of advanced statistical methods and hypothesis testing for data science applications.</p>
+                    </div>
+                </div>
+                
+                <div class="skills-gap-card">
+                    <div class="skill-header">
+                        <h3>SQL & Database Management</h3>
+                        <div class="skill-level">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 45%;"></div>
+                            </div>
+                            <span class="progress-text">45% Proficiency</span>
+                        </div>
+                    </div>
+                    <div class="skill-details">
+                        <p>Data scientists need strong SQL skills to query and manipulate large datasets. Focus on advanced queries, database design, and optimization techniques.</p>
+                    </div>
+                </div>
+                
+                <div class="skills-gap-card">
+                    <div class="skill-header">
+                        <h3>Data Visualization</h3>
+                        <div class="skill-level">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 70%;"></div>
+                            </div>
+                            <span class="progress-text">70% Proficiency</span>
+                        </div>
+                    </div>
+                    <div class="skill-details">
+                        <p>You have good visualization skills, but could benefit from learning more advanced techniques and tools like Tableau and D3.js for creating interactive dashboards.</p>
+                    </div>
+                </div>
+                
+                <div class="skills-gap-card">
+                    <div class="skill-header">
+                        <h3>Big Data Technologies</h3>
+                        <div class="skill-level">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 20%;"></div>
+                            </div>
+                            <span class="progress-text">20% Proficiency</span>
+                        </div>
+                    </div>
+                    <div class="skill-details">
+                        <p>As a data scientist, you'll need to work with large datasets. Learning technologies like Hadoop, Spark, and cloud-based data solutions will be essential.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="skills-gap-summary">
+                <h3>Your Skills Gap Summary</h3>
+                <div class="summary-chart">
+                    <!-- Placeholder for a radar chart or other visualization -->
+                    <div class="chart-placeholder">
+                        <div style="width: 600px; height: 300px; background-color: #f0f0f0; display: flex; justify-content: center; align-items: center; border: 1px solid #ddd; border-radius: 4px;">
+                            <span style="color: #666; font-size: 18px;">Skills Gap Chart Visualization</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="summary-actions">
+                    <a href="#" class="action-btn secondary">Download Skills Gap Report</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h4>About CareerPathAI</h4>
+                <p>CareerPathAI is an AI-powered career guidance platform that helps students and professionals discover personalized career pathways based on their unique profile.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="test.html">Test</a></li>
+                    <li><a href="pathways.html">Career Pathways</a></li>
+                    <li><a href="skills-gap.html">Skills Gap</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="one-on-one.html">One-on-One Session</a></li>
+                    <li><a href="resume.html">Resume</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section contact">
+                <h4>Contact Us</h4>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Innovation Drive, Tech City, TC 12345</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> info@careerpathAI.com</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2023 CareerPathAI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="animations.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

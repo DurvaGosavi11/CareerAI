@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPathAI - AI-Enhanced Career Guidance System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+    <style>
+        /* Loader Styles */
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loader-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* From Uiverse.io by gustavofusco */ 
+        .pencil {
+            display: block;
+            width: 20em;
+            height: 20em;
+        }
+
+        .pencil__body1,
+        .pencil__body2,
+        .pencil__body3,
+        .pencil__eraser,
+        .pencil__eraser-skew,
+        .pencil__point,
+        .pencil__rotate,
+        .pencil__stroke {
+            animation-duration: 3s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .pencil__body1,
+        .pencil__body2,
+        .pencil__body3 {
+            transform: rotate(-90deg);
+        }
+
+        .pencil__body1 {
+            animation-name: pencilBody1;
+        }
+
+        .pencil__body2 {
+            animation-name: pencilBody2;
+        }
+
+        .pencil__body3 {
+            animation-name: pencilBody3;
+        }
+
+        .pencil__eraser {
+            animation-name: pencilEraser;
+            transform: rotate(-90deg) translate(49px,0);
+        }
+
+        .pencil__eraser-skew {
+            animation-name: pencilEraserSkew;
+            animation-timing-function: ease-in-out;
+        }
+
+        .pencil__point {
+            animation-name: pencilPoint;
+            transform: rotate(-90deg) translate(49px,-30px);
+        }
+
+        .pencil__rotate {
+            animation-name: pencilRotate;
+        }
+
+        .pencil__stroke {
+            animation-name: pencilStroke;
+            transform: translate(100px,100px) rotate(-113deg);
+        }
+
+        /* Animations */
+        @keyframes pencilBody1 {
+            from,
+            to {
+                stroke-dashoffset: 351.86;
+                transform: rotate(-90deg);
+            }
+
+            50% {
+                stroke-dashoffset: 150.8;
+                transform: rotate(-225deg);
+            }
+        }
+
+        @keyframes pencilBody2 {
+            from,
+            to {
+                stroke-dashoffset: 406.84;
+                transform: rotate(-90deg);
+            }
+
+            50% {
+                stroke-dashoffset: 174.36;
+                transform: rotate(-225deg);
+            }
+        }
+
+        @keyframes pencilBody3 {
+            from,
+            to {
+                stroke-dashoffset: 296.88;
+                transform: rotate(-90deg);
+            }
+
+            50% {
+                stroke-dashoffset: 127.23;
+                transform: rotate(-225deg);
+            }
+        }
+
+        @keyframes pencilEraser {
+            from,
+            to {
+                transform: rotate(-45deg) translate(49px,0);
+            }
+
+            50% {
+                transform: rotate(0deg) translate(49px,0);
+            }
+        }
+
+        @keyframes pencilEraserSkew {
+            from,
+            32.5%,
+            67.5%,
+            to {
+                transform: skewX(0);
+            }
+
+            35%,
+            65% {
+                transform: skewX(-4deg);
+            }
+
+            37.5%, 
+            62.5% {
+                transform: skewX(8deg);
+            }
+
+            40%,
+            45%,
+            50%,
+            55%,
+            60% {
+                transform: skewX(-15deg);
+            }
+
+            42.5%,
+            47.5%,
+            52.5%,
+            57.5% {
+                transform: skewX(15deg);
+            }
+        }
+
+        @keyframes pencilPoint {
+            from,
+            to {
+                transform: rotate(-90deg) translate(49px,-30px);
+            }
+
+            50% {
+                transform: rotate(-225deg) translate(49px,-30px);
+            }
+        }
+
+        @keyframes pencilRotate {
+            from {
+                transform: translate(100px,100px) rotate(0);
+            }
+
+            to {
+                transform: translate(100px,100px) rotate(720deg);
+            }
+        }
+
+        @keyframes pencilStroke {
+            from {
+                stroke-dashoffset: 439.82;
+                transform: translate(100px,100px) rotate(-113deg);
+            }
+
+            50% {
+                stroke-dashoffset: 164.93;
+                transform: translate(100px,100px) rotate(-113deg);
+            }
+
+            75%,
+            to {
+                stroke-dashoffset: 439.82;
+                transform: translate(100px,100px) rotate(112deg);
+            }
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--bg-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .scroll-nav-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            overflow: hidden;
+            padding: 0 0 0 0;
+            position: relative;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: 1px;
+            margin-left: 24px;
+            margin-right: 24px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+            color: var(--primary-dark);
+        }
+        .nav-scroll-wrapper {
+            flex: 1 1 auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollable-nav {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            min-width: 600px;
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .scrollable-nav li {
+            flex: 0 0 auto;
+        }
+        .nav-links a {
+            display: block;
+            padding: 16px 22px;
+            color: var(--text-color);
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        .nav-links a:hover::before,
+        .nav-links a.active::before {
+            left: 0;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 107, 255, 0.2);
+        }
+        .nav-scroll-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+            height: 48px;
+            width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .nav-scroll-btn:hover:not(:disabled) {
+            background: rgba(74, 107, 255, 0.1);
+            transform: scale(1.1);
+        }
+        .nav-scroll-btn:disabled {
+            color: #ccc;
+            cursor: default;
+        }
+        .user-section {
+            margin-left: 20px;
+            margin-right: 24px;
+            flex-shrink: 0;
+        }
+        .user-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(74, 107, 255, 0.2);
+        }
+        .user-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 4px 20px rgba(74, 107, 255, 0.3);
+        }
+        @media (max-width: 900px) {
+            .logo { margin-left: 8px; margin-right: 8px; font-size: 1.2rem; }
+            .nav-links a { padding: 12px 12px; font-size: 0.95rem; }
+            .user-section { margin-left: 10px; margin-right: 8px; }
+        }
+        @media (max-width: 600px) {
+            .logo { font-size: 1rem; margin-left: 4px; margin-right: 4px; }
+            .nav-links a { padding: 10px 8px; font-size: 0.9rem; }
+            .user-icon { width: 35px; height: 35px; font-size: 1rem; }
+        }
+
+        /* Enhanced animation styles */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .animate-on-scroll.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in-left.animated {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .fade-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in-right.animated {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .scale-in.animated {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .stagger-children > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stagger-children.animated > * {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-children.animated > *:nth-child(1) { transition-delay: 0.1s; }
+        .stagger-children.animated > *:nth-child(2) { transition-delay: 0.2s; }
+        .stagger-children.animated > *:nth-child(3) { transition-delay: 0.3s; }
+        .stagger-children.animated > *:nth-child(4) { transition-delay: 0.4s; }
+        .stagger-children.animated > *:nth-child(5) { transition-delay: 0.5s; }
+        .stagger-children.animated > *:nth-child(6) { transition-delay: 0.6s; }
+
+        /* Enhanced hover effects */
+        .enhanced-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .enhanced-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Typing animation for hero text */
+        .typing-animation {
+            overflow: hidden;
+            border-right: 2px solid var(--primary-color);
+            white-space: nowrap;
+            animation: typing 6s steps(80, end), blink-caret 1s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--primary-color); }
+        }
+
+        /* Floating animation for icons */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Pulse animation for CTA buttons */
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(74, 107, 255, 0.4); }
+            to { box-shadow: 0 0 30px rgba(74, 107, 255, 0.6); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader-container" id="loader">
+        <div class="loader-content">
+            <!-- From Uiverse.io by gustavofusco --> 
+            <svg xmlns="http://www.w3.org/2000/svg" height="200px" width="200px" viewBox="0 0 200 200" class="pencil">
+                <defs>
+                    <clipPath id="pencil-eraser">
+                        <rect height="30" width="30" ry="5" rx="5"></rect>
+                    </clipPath>
+                </defs>
+                <circle transform="rotate(-113,100,100)" stroke-linecap="round" stroke-dashoffset="439.82" stroke-dasharray="439.82 439.82" stroke-width="2" stroke="currentColor" fill="none" r="70" class="pencil__stroke"></circle>
+                <g transform="translate(100,100)" class="pencil__rotate">
+                    <g fill="none">
+                        <circle transform="rotate(-90)" stroke-dashoffset="402" stroke-dasharray="402.12 402.12" stroke-width="30" stroke="hsl(223,90%,50%)" r="64" class="pencil__body1"></circle>
+                        <circle transform="rotate(-90)" stroke-dashoffset="465" stroke-dasharray="464.96 464.96" stroke-width="10" stroke="hsl(223,90%,60%)" r="74" class="pencil__body2"></circle>
+                        <circle transform="rotate(-90)" stroke-dashoffset="339" stroke-dasharray="339.29 339.29" stroke-width="10" stroke="hsl(223,90%,40%)" r="54" class="pencil__body3"></circle>
+                    </g>
+                    <g transform="rotate(-90) translate(49,0)" class="pencil__eraser">
+                        <g class="pencil__eraser-skew">
+                            <rect height="30" width="30" ry="5" rx="5" fill="hsl(223,90%,70%)"></rect>
+                            <rect clip-path="url(#pencil-eraser)" height="30" width="5" fill="hsl(223,90%,60%)"></rect>
+                            <rect height="20" width="30" fill="hsl(223,10%,90%)"></rect>
+                            <rect height="20" width="15" fill="hsl(223,10%,70%)"></rect>
+                            <rect height="20" width="5" fill="hsl(223,10%,80%)"></rect>
+                            <rect height="2" width="30" y="6" fill="hsla(223,10%,10%,0.2)"></rect>
+                            <rect height="2" width="30" y="13" fill="hsla(223,10%,10%,0.2)"></rect>
+                        </g>
+                    </g>
+                    <g transform="rotate(-90) translate(49,-30)" class="pencil__point">
+                        <polygon points="15 0,30 30,0 30" fill="hsl(33,90%,70%)"></polygon>
+                        <polygon points="15 0,6 30,0 30" fill="hsl(33,90%,50%)"></polygon>
+                        <polygon points="15 0,20 10,10 10" fill="hsl(223,10%,10%)"></polygon>
+                    </g>
+                </g>
+            </svg>
+            <div class="loader-text">Loading CareerPathAI...</div>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="header">
+        <div class="nav-container scroll-nav-container">
+            <a href="index.html" class="logo enhanced-hover" style="flex:0 0 auto; margin-right: 24px;">CareerPathAI</a>
+            <button class="nav-scroll-btn left" id="navScrollLeft" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+            <div class="nav-scroll-wrapper">
+                <ul class="nav-links scrollable-nav" id="scrollableNav">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="test.html">Test</a></li>
+                    <li><a href="pathways.html">Pathways</a></li>
+                    <li><a href="skills-gap.html">Skills Gap</a></li>
+                    <li><a href="one-on-one.html">One-on-One Session</a></li>
+                    <li><a href="resume.html">Resume</a></li>
+                </ul>
+            </div>
+            <button class="nav-scroll-btn right" id="navScrollRight" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+            <div class="user-section">
+                <a href="user-profile.html" class="user-icon enhanced-hover" title="User Profile">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-tabs">
+                    <button id="login-tab" class="auth-tab active" data-target="#login-form">Login</button>
+                    <button id="signup-tab" class="auth-tab" data-target="#signup-form">Sign Up</button>
+                </div>
+                <button class="close-modal" id="close-auth-modal">&times;</button>
+            </div>
+            <div class="auth-content">
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active">
+                    <h3>Welcome Back</h3>
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" required>
+                    </div>
+                    <div class="remember-me">
+                        <label>
+                            <input type="checkbox" name="remember"> Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="auth-button">Login</button>
+                    
+                    <div class="social-login">
+                        <p>Or login with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="social-btn linkedin">
+                                <i class="fab fa-linkedin-in"></i> LinkedIn
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="auth-form">
+                    <h3>Create an Account</h3>
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <input type="password" id="signup-confirm" name="confirm_password" required>
+                    </div>
+                    <div class="terms">
+                        <label>
+                            <input type="checkbox" name="terms" required>
+                            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <button type="submit" class="auth-button">Sign Up</button>
+                    
+                    <div class="social-login">
+                        <p>Or sign up with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="social-btn linkedin">
+                                <i class="fab fa-linkedin-in"></i> LinkedIn
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="container">
+            <div class="hero-content fade-in-left">
+                <h1 class="typing-animation">Discover Career</h1>
+                <h1 class="typing-animation">Pathways with AI</h1>
+                <p>CareerPathAI uses advanced artificial intelligence to analyze your skills, interests, and goals to provide personalized career recommendations and development pathways.</p>
+                <div class="hero-buttons">
+                    <a href="test.html" class="cta-button primary pulse-glow enhanced-hover">Start Your Test</a>
+                </div>
+            </div>
+            
+            <div class="hero-visual fade-in-right">
+                <dotlottie-wc src="https://lottie.host/ed8e59ad-e039-42ab-9847-dc2ad7c7e65a/fbbjc9XQhT.lottie" style="width: 600px; height: 600px;" speed="1" autoplay loop></dotlottie-wc>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works-section" id="how-it-works">
+        <div class="container">
+            <h2 class="animate-on-scroll">How CareerPathAI Works</h2>
+            <div class="process-steps stagger-children">
+                <div class="step enhanced-hover">
+                    <div class="step-icon floating">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Test</h3>
+                    <p>Take our AI-driven test to identify your natural strengths and cognitive abilities.</p>
+                </div>
+                <div class="step-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="step enhanced-hover">
+                    <div class="step-icon floating">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>Interests & Aspirations</h3>
+                    <p>Share your interests, values, and long-term career goals to ensure recommendations align with your passions.</p>
+                </div>
+                <div class="step-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="step enhanced-hover">
+                    <div class="step-icon floating">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3>Skills & Experience</h3>
+                    <p>Input your current skills, education, and work experience to establish your professional baseline.</p>
+                </div>
+                <div class="step-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="step enhanced-hover">
+                    <div class="step-icon floating">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>Personalized Pathways</h3>
+                    <p>Receive tailored career recommendations and development plans based on your unique profile.</p>
+                </div>
+                <div class="step-arrow curved-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="step enhanced-hover">
+                    <div class="step-icon floating">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Skills Gap Analysis</h3>
+                    <p>Identify the skills you need to develop to reach your career goals and get personalized learning recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI vs Traditional Career Guidance Section -->
+    <section class="ai-vs-traditional-section" id="ai-vs-traditional">
+        <div class="container">
+            <h2 class="animate-on-scroll">AI Career Guidance vs Traditional Approach</h2>
+            <div class="comparison-grid stagger-children">
+                <div class="comparison-card traditional enhanced-hover">
+                    <div class="comparison-header">
+                        <i class="fas fa-user-tie floating"></i>
+                        <h3>Traditional Career Guidance</h3>
+                    </div>
+                    <div class="comparison-content">
+                        <ul>
+                            <li><i class="fas fa-times"></i> Limited to counselor's knowledge and experience</li>
+                            <li><i class="fas fa-times"></i> Generic advice based on broad categories</li>
+                            <li><i class="fas fa-times"></i> Manual assessment processes</li>
+                            <li><i class="fas fa-times"></i> Static recommendations that don't adapt</li>
+                            <li><i class="fas fa-times"></i> Limited access to real-time market data</li>
+                            <li><i class="fas fa-times"></i> One-size-fits-all approach</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="comparison-card ai enhanced-hover">
+                    <div class="comparison-header">
+                        <i class="fas fa-robot floating"></i>
+                        <h3>AI-Powered Career Guidance</h3>
+                    </div>
+                    <div class="comparison-content">
+                        <ul>
+                            <li><i class="fas fa-check"></i> Analyzes millions of career paths and outcomes</li>
+                            <li><i class="fas fa-check"></i> Personalized recommendations based on your unique profile</li>
+                            <li><i class="fas fa-check"></i> Real-time assessment with instant feedback</li>
+                            <li><i class="fas fa-check"></i> Dynamic recommendations that evolve with your progress</li>
+                            <li><i class="fas fa-check"></i> Access to current market trends and job data</li>
+                            <li><i class="fas fa-check"></i> Tailored learning paths and skill development</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What We Provide Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <h2 class="animate-on-scroll">What We Provide</h2>
+            <div class="features-grid stagger-children">
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Real-Time Career Data</h3>
+                    <p>Access up-to-date information on salary trends, job growth, and market demand across various industries and locations.</p>
+                </div>
+                
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>AI-Powered Assessments</h3>
+                    <p>Advanced cognitive and personality assessments that provide deep insights into your strengths and potential career matches.</p>
+                </div>
+                
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>Personalized Career Pathways</h3>
+                    <p>Custom career roadmaps tailored to your unique profile, including step-by-step guidance for career transitions.</p>
+                </div>
+                
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Skill Development Resources</h3>
+                    <p>Curated learning resources, courses, and certifications to help you develop the skills needed for your target career.</p>
+                </div>
+                
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community & Networking</h3>
+                    <p>Connect with professionals in your field, join career-focused communities, and access mentorship opportunities.</p>
+                </div>
+                
+                <div class="feature-card enhanced-hover">
+                    <div class="feature-icon floating">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile-First Experience</h3>
+                    <p>Access your career guidance anywhere, anytime with our responsive mobile platform designed for modern professionals.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials & Reviews Section -->
+    <section class="testimonials-section" id="testimonials">
+        <div class="container">
+            <h2 class="animate-on-scroll">What Our Users Say</h2>
+            <div class="testimonials-grid stagger-children">
+                <div class="testimonial-card enhanced-hover">
+                    <div class="testimonial-content">
+                        <p>"CareerPathAI helped me discover a career path I never considered. The AI recommendations were spot-on and the skill development plan was exactly what I needed."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4>Sarah Johnson</h4>
+                            <span>Software Engineer</span>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card enhanced-hover">
+                    <div class="testimonial-content">
+                        <p>"The traditional career counseling I received was generic and outdated. CareerPathAI provided me with real-time data and personalized insights that actually helped me make informed decisions."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4>Michael Chen</h4>
+                            <span>Data Scientist</span>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card enhanced-hover">
+                    <div class="testimonial-content">
+                        <p>"I was stuck in my career and didn't know how to move forward. The skills gap analysis showed me exactly what I needed to learn, and the resources provided were incredibly helpful."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4>Emily Rodriguez</h4>
+                            <span>Product Manager</span>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h4>About CareerPathAI</h4>
+                <p>CareerPathAI is an AI-powered career guidance platform that helps students and professionals discover personalized career pathways based on their unique profile.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="test.html">Test</a></li>
+                    <li><a href="pathways.html">Career Pathways</a></li>
+                    <li><a href="skills-gap.html">Skills Gap</a></li>
+                    <li><a href="explore.html">Explore</a></li>
+                    <li><a href="one-on-one.html">One-on-One Session</a></li>
+                    <li><a href="resume.html">Resume</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section contact">
+                <h4>Contact Us</h4>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Innovation Drive, Tech City, TC 12345</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> info@careerpathAI.com</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2023 CareerPathAI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="animations.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Loader Script -->
+    <script>
+        // Loader functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loader = document.getElementById('loader');
+            
+            // Hide loader after page is fully loaded
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    loader.classList.add('hidden');
+                    // Remove loader from DOM after animation completes
+                    setTimeout(function() {
+                        loader.style.display = 'none';
+                    }, 500);
+                }, 5000); // Show loader for at least 5 seconds
+            });
+            
+            // Fallback: Hide loader if page takes too long to load
+            setTimeout(function() {
+                if (loader && !loader.classList.contains('hidden')) {
+                    loader.classList.add('hidden');
+                    setTimeout(function() {
+                        loader.style.display = 'none';
+                    }, 500);
+                }
+            }, 5000); // Maximum 5 seconds
+        });
+    </script>
+</body>
+</html> 
